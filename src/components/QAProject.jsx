@@ -229,7 +229,7 @@ const QAProject = () => (
                 </div>
 
                 <div className="flex-1 min-w-0">
-                    <h2 className="text-3xl font-bold text-lab-ink mb-2">QA Agentic System</h2>
+                    <h2 className="text-3xl font-bold text-lab-ink mb-2">Agentic QA System</h2>
                     <p className="text-lab-ink/85 text-lg leading-relaxed mb-5">
                         An AI QA team in your terminal. Four agents read a codebase, fix the bugs they find, write and run tests until they pass, and write a report, then open a pull request so every change gets reviewed before it reaches main.
                     </p>
