@@ -3,10 +3,16 @@ import { FaGithub } from 'react-icons/fa';
 
 const PROJECTS = [
     {
-        title: "Snapshots.Me",
-        description: "A personal portfolio website showcasing projects, skills, and introducing myself.",
-        technologies: ["HTML", "CSS", "Javascript", "React"],
-        github: "https://github.com/d3jo/Snapshots.Me",
+        title: "dev-shell",
+        description: "An AI harness I built to make my own AI-assisted development structured instead of ad hoc. It wraps Claude Code in a five-agent pipeline (spec, human approval, code inspection, implementation, regression testing) coordinated by an orchestrator. Hooks enforce the approval and testing gates, so the model can't skip them even in long sessions. It installs into any existing project with one command.",
+        metric: "AI harness engineering",
+        technologies: ["Claude Code", "Agent Orchestration", "Hooks", "Node.js", "JavaScript"],
+    },
+    {
+        title: "NYC Collision Risk Intelligence",
+        description: "End-to-end AWS ETL pipeline (S3, Lambda, Glue/PySpark, Redshift) that integrates NYC collision records, traffic volumes, and historical weather into a dimensional warehouse with dbt models and automated data quality tests. Geospatial analysis surfaces collision hotspots and risk factors across boroughs, an XGBoost model predicts collision risk (evaluated with PR-AUC and Precision@K), and a Power BI dashboard visualizes the results.",
+        technologies: ["AWS", "PySpark", "Redshift", "dbt", "SQL", "XGBoost", "Power BI"],
+        github: "https://github.com/professor-jo/nyc-collision-risk",
     },
     {
         title: "CNN Dog Breed Classifier",
@@ -29,8 +35,8 @@ const PROJECTS = [
 ];
 
 const cardVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
+    hidden: { opacity: 0, y: 48 },
+    visible: (i) => ({ opacity: 1, y: 0, transition: { duration: 0.8, delay: (i % 2) * 0.12, ease: [0.16, 1, 0.3, 1] } }),
 };
 
 const Projects = () => {
@@ -41,11 +47,12 @@ const Projects = () => {
                 {PROJECTS.map((project, index) => (
                     <motion.div
                         key={index}
+                        custom={index}
                         variants={cardVariants}
                         initial="hidden"
                         whileInView="visible"
                         viewport={{ once: true, amount: 0.2 }}
-                        className="bg-lab-surface rounded p-6 flex flex-col gap-3 shadow-sm transition-colors duration-200 border border-lab-line hover:border-lab-blue"
+                        className="bg-lab-surface rounded p-6 flex flex-col gap-3 shadow-sm transition-[border-color,box-shadow] duration-200 border border-lab-line hover:border-lab-blue hover:shadow-md"
                     >
                         {project.metric && (
                             <span className="font-mono text-xs text-lab-green">▲ {project.metric}</span>

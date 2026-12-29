@@ -10,6 +10,7 @@ import Projects from './components/Projects';
 import Contact from './components/Contact';
 import ScrollExtras from './components/ScrollExtras';
 import Turntable from './components/Turntable';
+import DataPoints from './components/DataPoints';
 
 
 
@@ -20,6 +21,7 @@ const App = () => {
 
             <ScrollExtras />
             <Turntable />
+            <DataPoints />
             <Navbar />
 
             <main className="mx-auto max-w-[calc(72rem+1.5rem)] px-3">

@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { FiArrowDown, FiFileText, FiMail } from 'react-icons/fi';
+import { FiArrowDown, FiDownload, FiMail } from 'react-icons/fi';
 
 const MY_INTRODUCTION = `Alumni of University of Waterloo Statistics`;
 const MY_FIELD = 'Data Science · Machine Learning · Agentic AI';
@@ -15,8 +15,8 @@ const fadeUp = (delay) => ({
 
 const Hero = () => {
     return (
-        <div className="border-b border-lab-line pb-4">
-            <div className="w-full max-w-3xl flex flex-col">
+        <div data-points-start className="border-b border-lab-line pb-4">
+            <div className="relative z-20 w-full max-w-3xl flex flex-col">
                 {/* Currently badge, styled as the notebook's kernel status */}
                 <motion.div
                     variants={fadeUp(0)}
@@ -37,8 +37,8 @@ const Hero = () => {
                     <motion.span variants={fadeUp(0.05)} initial="hidden" animate="visible"
                         className="font-mono text-sm text-lab-blue pt-2.5 whitespace-nowrap">In [1]:</motion.span>
                     <motion.code variants={fadeUp(0.05)} initial="hidden" animate="visible"
-                        className="font-mono text-sm sm:text-base bg-lab-cell border border-lab-line rounded px-3 py-2 overflow-x-auto whitespace-nowrap">
-                        <span className="text-lab-purple">from</span> waterloo <span className="text-lab-purple">import</span> statistics <span className="text-lab-purple">as</span> me
+                        className="cell-run font-mono text-sm sm:text-base bg-lab-cell border border-lab-line rounded px-3 py-2 overflow-x-auto whitespace-nowrap">
+                        <span className="cell-code"><span className="text-lab-purple">from</span> waterloo <span className="text-lab-purple">import</span> statistics <span className="text-lab-purple">as</span> me</span>
                     </motion.code>
 
                     <motion.span variants={fadeUp(0.1)} initial="hidden" animate="visible"
@@ -48,7 +48,7 @@ const Hero = () => {
                         initial="hidden"
                         animate="visible"
                         className="text-6xl md:text-8xl font-bold tracking-tight text-lab-ink">
-                        <span className="highlight">Ajun Jo</span>
+                        <span className="highlight is-drawn" style={{ '--draw-delay': '0.9s' }}>Ajun Jo</span>
                     </motion.h1>
                 </div>
 
@@ -79,11 +79,10 @@ const Hero = () => {
                 >
                     <a
                         href={`${import.meta.env.BASE_URL}Ajun Jo Resume.pdf`}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        download="Ajun Jo Resume.pdf"
                         className="inline-flex items-center gap-2 px-6 py-3 rounded font-mono font-medium text-lab-onbtn bg-lab-btn hover:bg-lab-btnhover active:scale-[0.98] transition-colors"
                     >
-                        <FiFileText />
+                        <FiDownload />
                         resume.pdf
                     </a>
                     <a

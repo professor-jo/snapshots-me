@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { FiGithub, FiRotateCcw, FiTerminal } from 'react-icons/fi';
 import PropTypes from '../utils/propTypes';
+import { tiltFlat, useRise } from '../scrollMotion';
 
 const REPO_URL = 'https://github.com/professor-jo/qa-agentic-system';
 const COMMAND = 'qa_team https://github.com/you/my-app';
@@ -201,7 +202,9 @@ const Terminal = () => {
     );
 };
 
-const QAProject = () => (
+const QAProject = () => {
+    const cardRef = useRise(tiltFlat, 1, 0.3);
+    return (
     <section className="w-full pb-16">
         <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -216,12 +219,7 @@ const QAProject = () => (
             </span>
         </motion.div>
 
-        <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.6 }}
-            className="max-w-5xl rounded border border-lab-line bg-lab-surface overflow-hidden shadow-md shadow-lab-ink/5"
+        <div ref={cardRef} className="max-w-5xl rounded border border-lab-line bg-lab-surface overflow-hidden shadow-md shadow-lab-ink/5"
         >
             <div className="p-8 flex flex-col lg:flex-row gap-8 items-start">
                 <div className="flex-shrink-0 w-16 h-16 rounded-md bg-lab-btn flex items-center justify-center">
@@ -255,8 +253,9 @@ const QAProject = () => (
             </div>
 
             <Terminal />
-        </motion.div>
+        </div>
     </section>
-);
+    );
+};
 
 export default QAProject;

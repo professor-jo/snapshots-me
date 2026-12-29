@@ -73,6 +73,7 @@ body {
 }
 
 #root {
+  position: relative;
   height: 100%;
   overflow-y: auto;
   overflow-x: hidden;
@@ -211,3 +212,24 @@ body {
   .vinyl-spin, .vinyl-invite { animation: none; }
   .tonearm { transition: none; }
 }
+
+/* ---- Motion: the notebook runs itself as you scroll (see src/scrollMotion.js) ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .cell-code { display: inline-block; clip-path: inset(0 100% 0 0); }
+  .cell-out { opacity: 0; transform: translateY(18px); }
+  .cell-run .cell-code { animation: cell-type 0.9s steps(26, end) forwards; }
+  .cell-run .cell-out { animation: cell-out 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.9s forwards; }
+
+  /* The highlighter is drawn left to right */
+  .highlight { background-repeat: no-repeat; background-size: 0% 100%; }
+  .cell-run .highlight,
+  .highlight.is-drawn { animation: highlight-draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) var(--draw-delay, 0s) forwards; }
+
+  /* Timeline stops wait in grey until the line reaches them */
+  .timeline-dot { transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.3s, border-color 0.3s; }
+  .is-drawing .timeline-stop:not(.is-on) .timeline-dot { transform: scale(0.72); color: rgb(var(--lab-muted)); border-color: rgb(var(--lab-line)); }
+  .is-drawing .timeline-stop:not(.is-on) .timeline-ping { display: none; }
+}
+@keyframes cell-type { to { clip-path: inset(0 0 0 0); } }
+@keyframes cell-out { to { opacity: 1; transform: none; } }
+@keyframes highlight-draw { to { background-size: 100% 100%; } }

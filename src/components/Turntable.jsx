@@ -166,13 +166,13 @@ const Turntable = () => {
     };
 
     return (
-        <div className="fixed right-3 top-[26px] sm:right-4 sm:top-4 z-[60] flex flex-col items-end gap-3">
+        <div className="pointer-events-none fixed right-3 top-[26px] sm:right-4 sm:top-4 z-[60] flex flex-col items-end gap-3">
             {/* The record in the corner, always spinning */}
             <button
                 onClick={onDiscClick}
                 aria-label={open ? 'Hide the music player' : 'Play my favourite music'}
                 title={open ? 'Hide the player' : 'Play my favourite music'}
-                className={`vinyl-dock group relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lab-blue ${everPlayed ? '' : 'vinyl-invite'}`}
+                className={`vinyl-dock pointer-events-auto group relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lab-blue ${everPlayed ? '' : 'vinyl-invite'}`}
             >
                 <Vinyl className="h-11 w-11 sm:h-16 sm:w-16" labelClass="text-[6px] sm:text-[8px]" spinning />
                 {!playing && !open && (
@@ -184,7 +184,7 @@ const Turntable = () => {
             {/* Panel stays mounted when closed so the music keeps playing */}
             <div
                 className={`w-[min(260px,calc(100vw-1.5rem))] rounded-lg border border-lab-line bg-lab-surface/95 backdrop-blur shadow-lg shadow-black/20 p-3 origin-top-right transition-all duration-300 ${
-                    open ? 'opacity-100 scale-100' : 'pointer-events-none opacity-0 scale-95 -translate-y-2'
+                    open ? 'pointer-events-auto opacity-100 scale-100' : 'pointer-events-none opacity-0 scale-95 -translate-y-2'
                 }`}
                 aria-hidden={!open}
                 inert={open ? undefined : ''}

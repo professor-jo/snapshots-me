@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { FaLinkedin, FaGithub } from 'react-icons/fa';
-import { FiMenu, FiX, FiArrowUpRight } from 'react-icons/fi';
+import { FiMenu, FiX, FiDownload } from 'react-icons/fi';
 import ThemeToggle from './ThemeToggle';
 
 const LINKS = [
@@ -114,12 +114,11 @@ const Navbar = () => {
                         </a>
                         <a
                             href={RESUME_URL}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                            download="Ajun Jo Resume.pdf"
                             className="ml-1 inline-flex items-center gap-1.5 rounded-md bg-lab-btn px-4 py-2.5 font-mono text-sm font-medium text-lab-onbtn hover:bg-lab-btnhover transition-colors"
                         >
                             resume.pdf
-                            <FiArrowUpRight />
+                            <FiDownload />
                         </a>
                     </div>
 
@@ -155,9 +154,9 @@ const Navbar = () => {
                     <div className="flex items-center gap-2 border-t border-lab-line mt-2 pt-3 px-2 md:hidden">
                         <a href="https://www.linkedin.com/in/ajunjo/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="flex h-11 w-11 items-center justify-center text-[1.625rem] text-lab-muted"><FaLinkedin /></a>
                         <a href="https://github.com/d3jo" target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="flex h-11 w-11 items-center justify-center text-[1.625rem] text-lab-muted"><FaGithub /></a>
-                        <a href={RESUME_URL} target="_blank" rel="noopener noreferrer"
+                        <a href={RESUME_URL} download="Ajun Jo Resume.pdf"
                            className="ml-auto inline-flex items-center gap-1 rounded-md bg-lab-btn px-4 py-2 text-sm font-medium text-lab-onbtn">
-                            resume.pdf <FiArrowUpRight />
+                            resume.pdf <FiDownload />
                         </a>
                     </div>
                 </motion.div>

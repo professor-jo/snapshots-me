@@ -1,17 +1,19 @@
+import { useEffect, useRef } from 'react';
 import CellHeading from './CellHeading';
+import { clamp, getRoot, lerp, onFrame, prefersReducedMotion } from '../scrollMotion';
 import { motion } from 'framer-motion';
 import { FaBriefcase, FaGraduationCap } from 'react-icons/fa';
 
 const EXPERIENCES = [
     {
-        year: "2026.8 - Present",
-        role: "Product Manager",
+        year: "2026.9 - Present",
+        role: "Technical Product Manager",
         company: "CONPORTLAB",
-        description: "Product Manager for Porta Solution, CONPORTLAB's no-code industrial DX platform that lets teams build and run factory-floor systems without specialist programmers. The suite spans PortaCON, an ultra-lightweight programmable IIoT gateway recognized with CES Innovation Awards in 2024 and 2025; Porta Studio, a cloud-based no-code development environment; and Porta IoT Link, which provides cloud servers and monitoring dashboards.",
-        technologies: [],
+        description: "Own technical product requirements for Porta Solution, an edge-to-cloud Industrial IoT SaaS platform deployed at 7+ manufacturing facilities, running up to 4 concurrent initiatives from requirements through QA and release. Authored 9 production-ready PRDs in 2 weeks across 3 enterprise customer deployments, giving firmware, cloud, frontend, and field engineering teams clear acceptance criteria and validation plans. Enabled data collection from 10 previously unsupported sensors by specifying configurable edge-device response timeouts (100–30,000 ms), resolved Modbus register limitations to unlock full data collection from 3 industrial exhaust-fan inverters, and designed analytics dashboards that give operators temperature-profile visibility across 3 furnaces and 7+ process zones.",
+        technologies: ["Industrial IoT", "Edge-to-Cloud", "Modbus", "PRDs"],
     },
     {
-        year: "2026.4 - Present",
+        year: "2026.8 - Present",
         role: "Started Georgia Institute of Technology",
         company: "",
         description: "Master's Degree in Data Science",
@@ -83,23 +85,60 @@ const EXPERIENCES = [
 ];
 
 const cardVariants = {
-    hidden: { opacity: 0, x: -40 },
-    visible: { opacity: 1, x: 0, transition: { duration: 0.5 } },
+    hidden: { opacity: 0, x: -56 },
+    visible: { opacity: 1, x: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } },
 };
 
 const yearVariants = {
-    hidden: { opacity: 0, x: 40 },
-    visible: { opacity: 1, x: 0, transition: { duration: 0.5 } },
+    hidden: { opacity: 0, x: 56 },
+    visible: { opacity: 1, x: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } },
+};
+
+// The line draws itself down the page, a marker rides its tip, and each stop lights up as it passes.
+const useDrawnLine = () => {
+    const trackRef = useRef(null);
+    const lineRef = useRef(null);
+    const markerRef = useRef(null);
+
+    useEffect(() => {
+        const track = trackRef.current;
+        if (!track || prefersReducedMotion()) return undefined;
+        const root = getRoot();
+        const stops = [...track.querySelectorAll('[data-stop]')];
+        track.classList.add('is-drawing');
+        let tip = null;
+        const stopFrame = onFrame(() => {
+            const rect = track.getBoundingClientRect();
+            const target = clamp(root.clientHeight * 0.62 - rect.top, 0, rect.height);
+            if (tip === target) return;
+            tip = tip === null || Math.abs(target - tip) < 0.5 ? target : lerp(tip, target, 0.14);
+            const tops = stops.map((stop) => stop.getBoundingClientRect().top - rect.top);
+            lineRef.current.style.transform = `scaleY(${tip / Math.max(1, rect.height)})`;
+            markerRef.current.style.transform = `translate3d(0, ${tip}px, 0)`;
+            markerRef.current.style.opacity = tip > 0 && tip < rect.height ? '1' : '0';
+            stops.forEach((stop, i) => stop.classList.toggle('is-on', tops[i] <= tip));
+        });
+        return () => {
+            stopFrame();
+            track.classList.remove('is-drawing');
+        };
+    }, []);
+
+    return { trackRef, lineRef, markerRef };
 };
 
 const Timeline = () => {
+    const { trackRef, lineRef, markerRef } = useDrawnLine();
     return (
         <div className="border-b w-full border-lab-line pb-4 relative">
             <CellHeading n={4} code={<>me.timeline.sort_values(<span className="text-lab-teal">&quot;year&quot;</span>, ascending=<span className="text-lab-purple">False</span>)</>}>Timeline</CellHeading>
 
-            <div className="relative py-9 lg:px-9">
+            <div ref={trackRef} className="relative py-9 lg:px-9">
                 {/* Vertical line: left edge on mobile, centered on desktop */}
-                <div className="absolute left-4 lg:left-1/2 top-0 -translate-x-1/2 h-full w-0.5 bg-gradient-to-b from-lab-blue via-lab-line to-transparent"></div>
+                <div className="absolute left-4 lg:left-1/2 top-0 -translate-x-1/2 h-full w-0.5 bg-lab-line">
+                    <div ref={lineRef} className="h-full w-full origin-top bg-lab-blue"></div>
+                </div>
+                <div ref={markerRef} aria-hidden="true" className="absolute left-4 lg:left-1/2 top-0 z-20 -ml-[7px] -mt-[7px] h-3.5 w-3.5 rounded-full border-2 border-lab-blue bg-lab-hl opacity-0"></div>
 
                 {EXPERIENCES.map((experience, index) => {
                     const isLeft = index % 2 === 0;
@@ -115,11 +154,11 @@ const Timeline = () => {
                             }`}
                         >
                             {/* Dot on the line */}
-                            <div className="absolute left-4 lg:left-1/2 top-6 -translate-x-1/2 z-10 flex items-center justify-center">
+                            <div data-stop className="timeline-stop absolute left-4 lg:left-1/2 top-6 -translate-x-1/2 z-10 flex items-center justify-center">
                                 {isCurrent && (
-                                    <span className="absolute h-8 w-8 rounded-full bg-lab-green/30 animate-ping"></span>
+                                    <span className="timeline-ping absolute h-8 w-8 rounded-full bg-lab-green/30 animate-ping"></span>
                                 )}
-                                <span className={`relative flex h-8 w-8 items-center justify-center rounded-full border-2 bg-lab-surface text-xs ${
+                                <span className={`timeline-dot relative flex h-8 w-8 items-center justify-center rounded-full border-2 bg-lab-surface text-xs ${
                                     isCurrent ? 'border-lab-green text-lab-green' : 'border-lab-blue text-lab-blue'
                                 }`}>
                                     <Icon />

@@ -1,4 +1,6 @@
 import CellHeading from './CellHeading';
+import PropTypes from '../utils/propTypes';
+import { easeOutCubic, useRise, useSeen } from '../scrollMotion';
 import { FaPython } from 'react-icons/fa';
 import {
     SiR, SiGnubash, SiTensorflow, SiPytorch, SiMysql, SiPostgresql,
@@ -42,7 +44,24 @@ const STACK_GROUPS = [
 
 const FLOATS = ['animate-float', 'animate-float3', 'animate-float2'];
 
+// Each row of tools slides in from its own side, following the scroll.
+const slideRow = (el, p) => {
+    const side = Number(el.dataset.side);
+    el.style.transform = `translate3d(${side * (1 - easeOutCubic(p)) * Math.min(220, window.innerWidth * 0.22)}px, 0, 0)`;
+};
+
+const ToolRow = ({ side, children }) => {
+    const ref = useRise(slideRow, 1, 0.55);
+    return <div ref={ref} data-side={side} className="flex flex-wrap items-end gap-6 sm:gap-8">{children}</div>;
+};
+
+ToolRow.propTypes = {
+    side: PropTypes.number.isRequired,
+    children: PropTypes.node.isRequired,
+};
+
 const Techstacks = () => {
+    const [badgeRef, badgeSeen] = useSeen();
     return (
         <div className="pb-12">
             <CellHeading n={3} code={<>me.stack</>}>Tech Stacks</CellHeading>
@@ -61,7 +80,7 @@ const Techstacks = () => {
                     </div>
                     <div>
                         <div className="flex items-center gap-2 mb-0.5">
-                            <span className="text-lg font-bold text-lab-ink"><span className="highlight">Agentic AI</span></span>
+                            <span className="text-lg font-bold text-lab-ink"><span ref={badgeRef} className={`highlight ${badgeSeen ? 'is-drawn' : ''}`} style={{ '--draw-delay': '0.5s' }}>Agentic AI</span></span>
                             <span className="font-mono text-xs px-2 py-0.5 rounded bg-lab-green/10 text-lab-green border border-lab-green/40 font-medium">Proficient</span>
                         </div>
                         <p className="text-sm text-lab-muted leading-snug">
@@ -83,7 +102,7 @@ const Techstacks = () => {
                         >
                             {group.title}
                         </motion.h2>
-                        <div className="flex flex-wrap items-end gap-6 sm:gap-8">
+                        <ToolRow side={groupIndex % 2 ? -1 : 1}>
                             {group.techs.map(({ icon, label }, index) => (
                                 <motion.div
                                     key={label}
@@ -99,7 +118,7 @@ const Techstacks = () => {
                                     <span className="font-mono text-sm text-lab-muted group-hover:text-lab-ink transition-colors">{label}</span>
                                 </motion.div>
                             ))}
-                        </div>
+                        </ToolRow>
                     </div>
                 ))}
             </div>

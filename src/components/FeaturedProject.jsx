@@ -3,12 +3,14 @@ import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { FiExternalLink, FiGlobe } from 'react-icons/fi';
 import { MdFlightTakeoff } from 'react-icons/md';
+import { getRoot, tiltFlat, useRise } from '../scrollMotion';
 
 const SITE_URL = 'https://overseesai.vercel.app';
 
 const FeaturedProject = () => {
     const [iframeBlocked, setIframeBlocked] = useState(false);
     const iframeRef = useRef(null);
+    const cardRef = useRise(tiltFlat, 1, 0.3);
 
     useEffect(() => {
         const iframe = iframeRef.current;
@@ -17,8 +19,46 @@ const FeaturedProject = () => {
         const handleError = () => setIframeBlocked(true);
         iframe.addEventListener('error', handleError);
 
+        // The embedded page focuses its search box when it loads, and the browser then scrolls
+        // this page to it from wherever the visitor is. Give the focus back and stay put.
+        const root = getRoot();
+        let lastTop = root.scrollTop;
+        let heading = null; // where an in-page link is currently gliding to
+        const onLinkClick = (event) => {
+            const link = event.target.closest?.('a[href^="#"]');
+            if (link) heading = document.getElementById(link.getAttribute('href').slice(1));
+        };
+        let interrupted = false;
+        const glide = () => heading?.scrollIntoView();
+        const onScrollEnd = () => {
+            if (interrupted) glide();
+            else heading = null;
+            interrupted = false;
+        };
+        const onUserScroll = () => { heading = null; };
+        const refusePull = () => {
+            if (document.activeElement === iframe) {
+                iframe.blur();
+                root.scrollTo({ top: lastTop, behavior: 'instant' });
+                interrupted = true;
+                requestAnimationFrame(glide);
+            } else {
+                lastTop = root.scrollTop;
+            }
+        };
+        root.addEventListener('scroll', refusePull, { passive: true });
+        root.addEventListener('scrollend', onScrollEnd);
+        root.addEventListener('wheel', onUserScroll, { passive: true });
+        root.addEventListener('touchstart', onUserScroll, { passive: true });
+        document.addEventListener('click', onLinkClick);
+
         return () => {
             iframe.removeEventListener('error', handleError);
+            root.removeEventListener('scroll', refusePull);
+            root.removeEventListener('scrollend', onScrollEnd);
+            root.removeEventListener('wheel', onUserScroll);
+            root.removeEventListener('touchstart', onUserScroll);
+            document.removeEventListener('click', onLinkClick);
         };
     }, []);
 
@@ -41,12 +81,7 @@ const FeaturedProject = () => {
             </motion.div>
 
             {/* Main card */}
-            <motion.div
-                initial={{ opacity: 0, y: 40 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.6 }}
-                className="max-w-5xl rounded border border-lab-line bg-lab-surface overflow-hidden shadow-md shadow-lab-ink/5"
+            <div ref={cardRef} className="max-w-5xl rounded border border-lab-line bg-lab-surface overflow-hidden shadow-md shadow-lab-ink/5"
             >
                 {/* Card top: project info */}
                 <div className="p-8 flex flex-col lg:flex-row gap-8 items-start">
@@ -131,7 +166,9 @@ const FeaturedProject = () => {
                         </div>
                     ) : (
                         <div className="relative">
+                            {/* inert keeps Tab out of the preview; the links around it open the real site */}
                             <iframe
+                                inert=""
                                 ref={iframeRef}
                                 src={SITE_URL}
                                 title="OverSees AI"
@@ -154,7 +191,7 @@ const FeaturedProject = () => {
                         </div>
                     )}
                 </div>
-            </motion.div>
+            </div>
         </section>
     );
 };
