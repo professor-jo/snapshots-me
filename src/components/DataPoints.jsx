@@ -84,14 +84,15 @@ const drawFigure = (ctx, { box, fit, colours, grow, keep, full }) => {
         ctx.fillStyle = colours.blue;
         ctx.fillText('fig. 0', X(0) - 10, Y(1) - 48);
         ctx.fillStyle = colours.axis;
-        ctx.fillText(`· r = ${fit.r.toFixed(2)}`, X(0) + 37, Y(1) - 48);
+        ctx.fillText(`· simulated, n = ${PLOTTED}`, X(0) + 37, Y(1) - 48);
+        ctx.fillText(`r = ${fit.r.toFixed(2)}`, X(0) + 8, Y(1) + 16);
         // Key to the yellow points
         ctx.fillStyle = colours.mark;
         ctx.beginPath();
-        ctx.arc(X(0) - 6, Y(0) + 46, 3, 0, TAU);
+        ctx.arc(X(0) - 6, Y(0) + 62, 3, 0, TAU);
         ctx.fill();
         ctx.fillStyle = colours.axis;
-        ctx.fillText('more than 1σ from the fit', X(0) + 4, Y(0) + 50);
+        ctx.fillText('more than 1σ from the fit', X(0) + 4, Y(0) + 66);
 
         // 95% band around the fitted line
         const steps = Array.from({ length: 21 }, (_, i) => (i / 20) * reach);
@@ -99,6 +100,21 @@ const drawFigure = (ctx, { box, fit, colours, grow, keep, full }) => {
         ctx.globalAlpha = keep * 0.2;
         path(...steps.map((x) => [X(x), Y(fit.at(x) + fit.band(x))]), ...steps.reverse().map((x) => [X(x), Y(fit.at(x) - fit.band(x))]));
         ctx.fill();
+    }
+
+    // Axis names
+    ctx.fillStyle = full ? colours.ink : colours.axis;
+    ctx.globalAlpha = keep;
+    ctx.textAlign = 'center';
+    if (full) {
+        ctx.font = '13px "IBM Plex Mono", monospace';
+        ctx.fillText('x', X(0.5), Y(0) + 44);
+        ctx.fillText('y', X(0) - 48, Y(0.5) + 4);
+    } else {
+        ctx.fillText('x', X(1) + 8, Y(0) + 13);
+        ctx.fillText('y', X(0) - 20, Y(1) + 2);
+        ctx.textAlign = 'left';
+        ctx.fillText('simulated data', X(0), Y(1) + 2);
     }
 
     ctx.globalAlpha = keep * 0.6;
